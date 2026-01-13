@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>A‑Level Chemistry: Bonding Trainer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --card: #111827;
+      --accent: #06b6d4;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-2: #a855f7;
+      --accent-2-soft: rgba(168, 85, 247, 0.18);
+      --accent-warn: #f97316;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --correct: #22c55e;
+      --incorrect: #ef4444;
+      --border-subtle: #1f2937;
+      --shadow-soft: 0 18px 40px rgba(15,23,42,0.85);
+      --radius-lg: 18px;
+      --radius-full: 999px;
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 38%, #020617 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(8,47,73,0.98));
+      border-radius: 26px;
+      border: 1px solid rgba(148,163,184,0.25);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      isolation: isolate;
+    }
+
+    /* subtle glow elements */
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .orb--cyan {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(56,189,248,0.35), transparent 65%);
+      top: -60px;
+      right: -70px;
+    }
+    .orb--violet {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(168,85,247,0.35), transparent 65%);
+      bottom: -40px;
+      left: -40px;
+    }
+
+    header {
+      padding: 20px 26px 12px;
+      border-bottom: 1px solid rgba(148,163,184,0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(
+        to right,
+        rgba(15,23,42,0.92),
+        rgba(15,23,42,0.88),
+        rgba(8,47,73,0.82)
+      );
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-orbit {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 20%, #e0f2fe 0, transparent 42%),
+        radial-gradient(circle at 70% 80%, #bfdbfe 0, transparent 45%),
+        conic-gradient(from 200deg, #0ea5e9, #a855f7, #0ea5e9);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 18px rgba(56,189,248,0.4),
+        0 0 40px rgba(129,140,248,0.35);
+    }
+
+    .logo-orbit::after {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(15,23,42,0.8);
+      box-shadow: inset 0 0 0 1px rgba(248,250,252,0.35);
+    }
+
+    .logo-orbit span {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0b1120;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.75);
+    }
+
+    .brand-text h1 {
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #e5e7eb;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill {
+      padding: 8px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid rgba(148,163,184,0.35);
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.22), rgba(15,23,42,0.9));
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e5e7eb;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34,197,94,0.8);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.1fr);
+      gap: 18px;
+      padding: 18px 20px 20px;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: radial-gradient(circle at top left, #020617, #020617 35%, #020617 100%);
+      border-radius: 22px;
+      border: 1px solid rgba(51,65,85,0.85);
+      padding: 18px 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.09), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(168,85,247,0.08), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-chip {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(56,189,248,0.4);
+      background: rgba(8,47,73,0.45);
+      color: #e0f2fe;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(75,85,99,0.9);
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.9);
+    }
+
+    .tag--accent {
+      border-color: rgba(56,189,248,0.8);
+      background: rgba(8,47,73,0.9);
+      color: #e0f2fe;
+    }
+
+    .content {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    .content p + p {
+      margin-top: 6px;
+    }
+
+    .bond-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .bond-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 10px;
+      background: radial-gradient(circle at top left, rgba(15,118,110,0.38), rgba(15,23,42,0.96));
+      border: 1px solid rgba(34,211,238,0.68);
+      overflow: hidden;
+    }
+
+    .bond-card--covalent {
+      background: radial-gradient(circle at top left, rgba(168,85,247,0.32), rgba(15,23,42,0.96));
+      border-color: rgba(192,132,252,0.9);
+    }
+
+    .bond-card--metallic {
+      background: radial-gradient(circle at top left, rgba(37,99,235,0.32), rgba(15,23,42,0.96));
+      border-color: rgba(129,140,248,0.9);
+    }
+
+    .bond-card h3 {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .bond-card p {
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+
+    .chip-props {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip-props span {
+      font-size: 10px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.7);
+      color: #e5e7eb;
+    }
+
+    /* quiz panel */
+    .quiz-intro {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .meter {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meter-bar {
+      flex: 1;
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(30,64,175,0.7);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(to right, #22c55e, #a3e635, #facc15);
+      transition: width var(--transition-fast);
+      box-shadow: 0 0 10px rgba(132,204,22,0.8);
+    }
+
+    .question-card {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid rgba(55,65,81,0.95);
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.22), rgba(15,23,42,1));
+      padding: 12px 12px 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .question-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .question-text {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .answer-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .answer-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      padding: 7px 9px;
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        border-color var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+    }
+
+    .answer-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.75);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top, rgba(30,64,175,0.8), rgba(15,23,42,1));
+    }
+
+    .answer-btn span.label {
+      flex: 1;
+    }
+
+    .answer-btn:hover {
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.18), rgba(15,23,42,1));
+      transform: translateY(-1px);
+      border-color: rgba(129,140,248,0.9);
+      box-shadow: 0 10px 18px rgba(15,23,42,0.85);
+    }
+
+    .answer-btn.correct {
+      border-color: rgba(34,197,94,0.98);
+      background: radial-gradient(circle at top left, rgba(22,163,74,0.4), rgba(15,23,42,0.98));
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.7), 0 0 18px rgba(34,197,94,0.85);
+    }
+
+    .answer-btn.incorrect {
+      border-color: rgba(239,68,68,0.95);
+      background: radial-gradient(circle at top left, rgba(248,113,113,0.25), rgba(15,23,42,0.98));
+      box-shadow: 0 0 0 1px rgba(248,113,113,0.7), 0 0 18px rgba(248,113,113,0.8);
+    }
+
+    .answer-btn.correct .answer-badge {
+      border-color: rgba(22,163,74,0.9);
+      background: radial-gradient(circle at top, rgba(34,197,94,0.95), rgba(22,101,52,1));
+      color: #dcfce7;
+    }
+
+    .answer-btn.incorrect .answer-badge {
+      border-color: rgba(185,28,28,0.95);
+      background: radial-gradient(circle at top, rgba(248,113,113,0.95), rgba(127,29,29,1));
+      color: #fee2e2;
+    }
+
+    .feedback {
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 18px;
+    }
+
+    .feedback.correct {
+      color: #bbf7d0;
+    }
+
+    .feedback.incorrect {
+      color: #fecaca;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast), color var(--transition-fast);
+      background: radial-gradient(circle at top left, #06b6d4, #0f766e);
+      color: #ecfeff;
+      box-shadow: 0 12px 22px rgba(8,47,73,0.95);
+    }
+
+    .btn span.icon {
+      font-size: 14px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 28px rgba(8,47,73,0.96);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(8,47,73,0.96);
+    }
+
+    .btn-secondary {
+      background: rgba(15,23,42,0.94);
+      border: 1px solid rgba(148,163,184,0.75);
+      color: var(--text-main);
+      box-shadow: none;
+      padding-inline: 10px;
+    }
+
+    .pill-mini {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.85);
+      padding: 4px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      background: rgba(15,23,42,0.95);
+    }
+
+    .pill-mini-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(to bottom right, #22c55e, #16a34a);
+      box-shadow: 0 0 8px rgba(34,197,94,0.9);
+    }
+
+    footer {
+      padding: 10px 20px 14px;
+      border-top: 1px solid rgba(30,64,175,0.8);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: radial-gradient(circle at top, rgba(15,23,42,0.96), rgba(15,23,42,1));
+    }
+
+    footer span strong {
+      color: #e5e7eb;
+    }
+
+    .hotkeys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .kbd {
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid rgba(148,163,184,0.8);
+      background: rgba(15,23,42,0.9);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="orb orb--cyan"></div>
+    <div class="orb orb--violet"></div>
+
+    <header>
+      <div class="brand">
+        <div class="logo-orbit">
+          <span>μ</span>
+        </div>
+        <div class="brand-text">
+          <h1>Architect of Micro‑Apps</h1>
+          <p>A‑Level Chemistry · Bonding Trainer</p>
+        </div>
+      </div>
+      <div class="pill">
+        <div class="pill-dot"></div>
+        <span>Mode: Active Recall</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- THEORY PANEL -->
+      <section class="panel" aria-label="Bonding overview">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Bonding & Structure – Quick Overview</span>
+          </div>
+          <div class="panel-chip">Explain</div>
+        </div>
+
+        <div class="tag-row">
+          <span class="tag tag--accent">Ionic</span>
+          <span class="tag tag--accent">Covalent</span>
+          <span class="tag tag--accent">Metallic</span>
+          <span class="tag">Electrons</span>
+          <span class="tag">Properties</span>
+          <span class="tag">A‑Level focus</span>
+        </div>
+
+        <div class="content">
+          <p>
+            In chemical bonding, atoms rearrange their outer electrons to reach a more stable electron configuration, usually similar to a noble gas.
+            This stability explains why bonded substances have characteristic melting points, conductivities and hardness.
+          </p>
+          <p>
+            The three core bonding types at A‑level are ionic, covalent and metallic.
+            Thinking in terms of electron transfer, sharing, or delocalisation helps you predict both structure and physical properties quickly in exams.
+          </p>
+        </div>
+
+        <div class="bond-cards" aria-label="Bonding types summary">
+          <article class="bond-card">
+            <h3>Ionic bonding</h3>
+            <p>
+              Between metals and non‑metals.
+              Electrons are transferred from metal atoms to non‑metal atoms, forming oppositely charged ions with strong electrostatic attractions.
+            </p>
+            <div class="chip-props">
+              <span>High melting points</span>
+              <span>Conduct when molten/aqueous</span>
+            </div>
+          </article>
+
+          <article class="bond-card bond-card--covalent">
+            <h3>Covalent bonding</h3>
+            <p>
+              Between non‑metals.
+              Atoms share electron pairs so each achieves a stable outer shell, giving molecules or giant covalent lattices such as diamond.
+            </p>
+            <div class="chip-props">
+              <span>Discrete molecules or giant lattices</span>
+              <span>Poor conductors (usually)</span>
+            </div>
+          </article>
+
+          <article class="bond-card bond-card--metallic">
+            <h3>Metallic bonding</h3>
+            <p>
+              In metals.
+              Positive metal ions are attracted to a “sea” of delocalised electrons that move throughout the lattice, holding the structure together.
+            </p>
+            <div class="chip-props">
+              <span>Good conductors (solid)</span>
+              <span>Malleable &amp; ductile</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- QUIZ PANEL -->
+      <section class="panel" aria-label="Bonding quiz">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Interactive Quiz</span>
+          </div>
+          <div class="panel-chip">Practice</div>
+        </div>
+
+        <p class="quiz-intro">
+          Classify bonding types and link them to properties.
+          Aim for a streak of correct answers to strengthen long‑term memory.
+        </p>
+
+        <div class="meter" aria-label="Progress meter">
+          <div class="meter-bar">
+            <div class="meter-fill" id="meterFill"></div>
+          </div>
+          <span id="progressLabel">0 / 8</span>
+        </div>
+
+        <div class="question-card" aria-live="polite">
+          <div class="question-card-header">
+            <span id="questionTag">Question 1</span>
+            <span id="questionType">Bonding concept</span>
+          </div>
+          <div class="question-text" id="questionText">
+            Loading question…
+          </div>
+
+          <div class="answer-grid" id="answersContainer">
+            <!-- Answers injected by JS -->
+          </div>
+
+          <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="controls">
+          <button class="btn-secondary" type="button" id="resetBtn">
+            <span class="icon">↺</span>
+            <span>Reset quiz</span>
+          </button>
+          <button class="btn" type="button" id="nextBtn">
+            <span class="icon">▶</span>
+            <span>Next question</span>
+          </button>
+        </div>
+
+        <div style="margin-top: 8px;">
+          <div class="pill-mini">
+            <span class="pill-mini-dot"></span>
+            <span id="scoreLabel">Score: 0 / 0 · Streak: 0</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>
+        Built by <strong>The Architect of Micro‑Apps</strong> · Focus: bonding &amp; structure.
+      </span>
+      <div class="hotkeys">
+        <span class="kbd">Tip: Say the answer type aloud to deepen recall</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Quiz data – focused on A‑level bonding & properties
+    const questions = [
+      {
+        text: "Which bonding type best describes sodium chloride (NaCl)?",
+        type: "Classify substance",
+        options: ["Ionic", "Covalent", "Metallic", "Hydrogen bonding"],
+        correctIndex: 0,
+        explanation: "NaCl forms between a metal (Na) and a non‑metal (Cl) by electron transfer, giving a lattice of oppositely charged ions."
+      },
+      {
+        text: "What is the key particle-level description of metallic bonding?",
+        type: "Definition",
+        options: [
+          "Positive ions in a sea of delocalised electrons",
+          "Discrete molecules with shared electron pairs",
+          "Ions in fixed positions with no electrons",
+          "Atoms joined by shared nuclei"
+        ],
+        correctIndex: 0,
+        explanation: "Metallic bonding is described as a lattice of positive metal ions in a sea of delocalised electrons."
+      },
+      {
+        text: "Which bonded substance typically conducts electricity only when molten or in solution?",
+        type: "Link to property",
+        options: [
+          "Ionic solids",
+          "Simple covalent molecules",
+          "Diamond",
+          "All metals"
+        ],
+        correctIndex: 0,
+        explanation: "Ionic substances have mobile ions when molten or dissolved, allowing them to conduct."
+      },
+      {
+        text: "What happens to electrons when an ionic bond forms?",
+        type: "Electron behaviour",
+        options: [
+          "Electrons are transferred from metal to non‑metal",
+          "Electrons are shared between two non‑metals",
+          "Electrons are destroyed",
+          "Electrons move to higher energy levels only"
+        ],
+        correctIndex: 0,
+        explanation: "Ionic bonding involves transfer of electrons from metal atoms to non‑metal atoms, forming ions."
+      },
+      {
+        text: "Which of the following is best described as covalent bonding?",
+        type: "Definition",
+        options: [
+          "Electrostatic attraction between oppositely charged ions",
+          "Attraction between positive ions and delocalised electrons",
+          "Sharing of electron pairs between atoms",
+          "Repulsion between electron pairs"
+        ],
+        correctIndex: 2,
+        explanation: "Covalent bonds form when atoms share electron pairs."
+      },
+      {
+        text: "Why are metals malleable (can be hammered into shapes)?",
+        type: "Link to structure",
+        options: [
+          "Layers of ions can slide while maintaining attraction to delocalised electrons",
+          "Covalent bonds are directional",
+          "Ions cannot move",
+          "Metals contain only weak forces"
+        ],
+        correctIndex: 0,
+        explanation: "Metallic bonding is non‑directional; layers of ions can slide yet remain bonded to the delocalised electrons."
+      },
+      {
+        text: "Which substance is held together by giant covalent bonding?",
+        type: "Classify substance",
+        options: [
+          "Magnesium metal",
+          "Diamond",
+          "Sodium chloride",
+          "Chlorine gas"
+        ],
+        correctIndex: 1,
+        explanation: "Diamond is a giant covalent lattice made of carbon atoms joined by strong covalent bonds."
+      },
+      {
+        text: "Which phrase best summarises the difference between ionic and covalent bonding?",
+        type: "Compare bonding",
+        options: [
+          "Ionic: transfer; Covalent: sharing",
+          "Ionic: sharing; Covalent: delocalisation",
+          "Ionic: delocalisation; Covalent: transfer",
+          "Both are delocalised"
+        ],
+        correctIndex: 0,
+        explanation: "A common memory hook is: Ions Transfer, Covalent Shares."
+      }
+    ];
+
+    let currentIndex = 0;
+    let score = 0;
+    let questionsAnswered = 0;
+    let streak = 0;
+    let hasAnsweredCurrent = false;
+
+    const questionTextEl = document.getElementById("questionText");
+    const questionTagEl = document.getElementById("questionTag");
+    const questionTypeEl = document.getElementById("questionType");
+    const answersContainer = document.getElementById("answersContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const meterFillEl = document.getElementById("meterFill");
+    const progressLabelEl = document.getElementById("progressLabel");
+    const scoreLabelEl = document.getElementById("scoreLabel");
+    const nextBtn = document.getElementById("nextBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function loadQuestion(index) {
+      const total = questions.length;
+      if (index >= total) {
+        currentIndex = 0;
+      }
+      const q = questions[currentIndex];
+
+      hasAnsweredCurrent = false;
+      questionTextEl.textContent = q.text;
+      questionTagEl.textContent = `Question ${currentIndex + 1}`;
+      questionTypeEl.textContent = q.type;
+
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+
+      // Prepare answers but keep track of which is correct.
+      answersContainer.innerHTML = "";
+      const labelledOptions = q.options.map((opt, idx) => ({
+        text: opt,
+        isCorrect: idx === q.correctIndex
+      }));
+      const shuffled = shuffleArray(labelledOptions);
+
+      shuffled.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "answer-btn";
+
+        const badge = document.createElement("span");
+        badge.className = "answer-badge";
+        badge.textContent = String.fromCharCode(65 + i);
+
+        const label = document.createElement("span");
+        label.className = "label";
+        label.textContent = opt.text;
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+
+        btn.addEventListener("click", () => handleAnswerClick(btn, opt.isCorrect, q.explanation));
+
+        answersContainer.appendChild(btn);
+      });
+
+      updateProgressUI();
+    }
+
+    function handleAnswerClick(button, isCorrect, explanation) {
+      if (hasAnsweredCurrent) return;
+      hasAnsweredCurrent = true;
+      questionsAnswered++;
+
+      const buttons = answersContainer.querySelectorAll(".answer-btn");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+      });
+
+      if (isCorrect) {
+        button.classList.add("correct");
+        feedbackEl.textContent = "Correct ✔ " + explanation;
+        feedbackEl.classList.add("correct");
+        score++;
+        streak++;
+      } else {
+        button.classList.add("incorrect");
+        feedbackEl.textContent = "Not quite ✖ " + explanation;
+        feedbackEl.classList.add("incorrect");
+        streak = 0;
+      }
+
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const total = questions.length;
+      const percentage = (questionsAnswered / total) * 100;
+      meterFillEl.style.width = `${Math.min(100, percentage)}%`;
+      progressLabelEl.textContent = `${questionsAnswered} / ${total}`;
+      scoreLabelEl.textContent = `Score: ${score} / ${questionsAnswered} · Streak: ${streak}`;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % questions.length;
+      loadQuestion(currentIndex);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      score = 0;
+      questionsAnswered = 0;
+      streak = 0;
+      currentIndex = 0;
+      loadQuestion(currentIndex);
+    });
+
+    // Initial load
+    loadQuestion(currentIndex);
+  </script>
+</body>
+</html>
